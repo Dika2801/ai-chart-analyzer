@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trading Chart Analyzer</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #121214; color: #fff; max-width: 600px; margin: 40px auto; padding: 20px; }
+        .upload-box { border: 2px dashed #3498db; padding: 30px; text-align: center; border-radius: 8px; cursor: pointer; }
+        button { background: #2ecc71; color: white; border: none; padding: 12px 20px; width: 100%; border-radius: 5px; font-size: 16px; margin-top: 15px; cursor: pointer; }
+        button:disabled { background: #555; }
+        #preview { max-width: 100%; margin-top: 15px; display: none; border-radius: 5px; }
+        #output { background: #1c1c1f; padding: 15px; margin-top: 20px; border-radius: 5px; white-space: pre-line; border-left: 4px solid #2ecc71; }
+    </style>
+</head>
+<body>
+
+    <h2>📊 AI Trading Chart Analyzer</h2>
+    <p>Upload screenshot chart market lo, let the AI do the magic.</p>
+
+    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <span>Klik untuk pilih/upload Screenshot Chart</span>
+        <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="previewImage(event)">
+    </div>
+
+    <img id="preview" alt="Preview Chart">
+    <button id="btnAnalisa" onclick="kirimKeAI()" disabled>Mulai Analisa Chart</button>
+
+    <div id="output" style="display:none">Mengunggu analisa...</div>
+
+    <script>
+        let base64Image = "";
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('preview');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    
+                    // Ambil raw base64 data-nya saja
+                    base64Image = e.target.result.split(',')[1];
+                    document.getElementById('btnAnalisa').disabled = false;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function kirimKeAI() {
+            const outDiv = document.getElementById('output');
+            const btn = document.getElementById('btnAnalisa');
+            
+            outDiv.style.display = 'block';
+            outDiv.innerText = "Sedang menganalisa chart lo via Gemini AI... Mohon tunggu.";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/analisa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: base64Image })
+                });
+                const data = await response.json();
+                
+                if (data.error) {
+                    outDiv.innerText = "Eror: " + data.error;
+                } else {
+                    outDiv.innerText = data.hasil;
+                }
+            } catch (err) {
+                outDiv.innerText = "Gagal terhubung ke server.";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
