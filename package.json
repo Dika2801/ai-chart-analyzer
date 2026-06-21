@@ -1,0 +1,9 @@
+{
+  "name": "web-analisa-trading",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "@google/genai": "^0.1.1",
+    "express": "^4.19.2"
+  }
+}
